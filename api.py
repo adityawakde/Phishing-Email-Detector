@@ -32,6 +32,14 @@ class EmailRequest(BaseModel):
 
 @app.get("/")
 def home():
+    # The interface is the home page: opening http://127.0.0.1:8000
+    # in a browser shows the web UI, not a JSON message.
+    # The JSON status moved to GET /api (and GET /health).
+    return _web_file("index.html")
+
+
+@app.get("/api")
+def api_status():
     return {
         "message": "Phishing Email Detector API is running",
         "version": "1.1.0",

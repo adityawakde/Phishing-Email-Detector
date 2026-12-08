@@ -126,7 +126,7 @@ Phishing-Email-Detector/
 ├── requirements.txt
 ├── setup.py
 │
-├── web/                      # Web UI served at GET /ui
+├── web/                      # Web UI served at GET / (home page, also /ui)
 │   ├── index.html
 │   ├── style.css
 │   └── app.js
@@ -233,15 +233,17 @@ No build step, no framework — plain HTML/CSS/JS served by the same API.
 uvicorn api:app --reload
 ```
 
-Then open:
+Then open the interface directly at the home page:
 
 ```
-http://127.0.0.1:8000/ui
+http://127.0.0.1:8000
 ```
+
+(`/ui` opens the same page. The JSON API status is now at `http://127.0.0.1:8000/api`.)
 
 Paste an email, click **Analyze email**, or use **Try a phishing example** / **Try a safe example**. The result shows a coloured verdict badge (green Safe, amber Suspicious, red Highly Suspicious), a score meter, and separate sections for the ML prediction, the rule-based check, the SPF/DKIM/DMARC header checks and the reasons behind the verdict.
 
-> Screenshot: not included in this repo yet — take one from `http://127.0.0.1:8000/ui` and add it here.
+> Screenshot: not included in this repo yet — take one from `http://127.0.0.1:8000` and add it here.
 
 ---
 
@@ -345,7 +347,7 @@ Load it in Chrome: `chrome://extensions` → Developer mode → Load unpacked �
 | FastAPI REST API | ✅ Completed |
 | API Documentation (Swagger) | ✅ Completed |
 | Chrome Extension | ✅ Completed |
-| Web UI (`/ui`) | ✅ Completed |
+| Web UI (`/`, also `/ui`) | ✅ Completed |
 | Real header analysis (SPF/DKIM/DMARC) | ✅ Completed |
 | Evaluation metrics | ✅ Completed |
 | Cloud Deployment | 🔄 In Progress |
