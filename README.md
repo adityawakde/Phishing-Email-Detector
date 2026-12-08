@@ -207,6 +207,34 @@ Install dependencies
 pip install -r requirements.txt
 ```
 
+> **Use Python 3.11.** `runtime.txt` pins `python-3.11.9`. The pinned
+> versions in `requirements.txt` (numpy 2.0.2, scikit-learn 1.6.1) have
+> no ready-made wheel for Python 3.15, so `pip install -r
+> requirements.txt` on Python 3.15 tries to build numpy from C source
+> and fails with `metadata-generation-failed` / `std::ptrdiff_t` errors.
+> On a Mac with Homebrew, use Python 3.11 instead:
+>
+> ```bash
+> brew install python@3.11
+> /opt/homebrew/opt/python@3.11/bin/python3.11 -m venv venv
+> source venv/bin/activate
+> pip install -r requirements.txt
+> python -c "import sklearn; print(sklearn.__version__)"  # should print 1.6.1
+> ```
+
+---
+
+# Troubleshooting
+
+- `ModuleNotFoundError: No module named 'sklearn'` on
+  `POST /analyze-hybrid` (HTTP 500): scikit-learn is not installed in
+  the active virtual environment. Activate the venv and run
+  `pip install -r requirements.txt` (with Python 3.11, see above).
+  FastAPI and joblib alone are not enough — the `.pkl` model can only
+  be loaded by scikit-learn.
+- `pip install` fails building numpy on Python 3.15: see the Python
+  3.11 note above — do not retry the same install on Python 3.15.
+
 ---
 
 # Running the API
