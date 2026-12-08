@@ -1,24 +1,81 @@
+/* Phishing Detector AI — popup (v1.1.0).
+   Clean, professional look: system fonts, muted greys, verdict
+   colours only for meaning (green / amber / red). No neon. */
+
+* { box-sizing: border-box; }
+
 body {
-    font-family: Arial;
-    width: 300px;
-    padding: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  width: 360px;
+  padding: 14px;
+  margin: 0;
+  color: #1f2937;
+  background: #ffffff;
+  line-height: 1.45;
 }
+
+.header h1 { font-size: 18px; margin: 0; }
+.subtitle { margin: 2px 0 12px; color: #6b7280; font-size: 13px; }
+
+label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
 
 textarea {
-    width: 100%;
-    height: 120px;
+  width: 100%;
+  height: 110px;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
 }
+textarea:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
 
-button {
-    width: 100%;
-    margin-top: 10px;
-    padding: 8px;
-    background: black;
-    color: white;
-    border: none;
-}
+.actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
-#result {
-    margin-top: 10px;
-    font-weight: bold;
+.btn {
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2937;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
+.btn:hover { background: #f9fafb; }
+.btn.primary { background: #1f2937; color: #ffffff; border-color: #1f2937; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
+.status { color: #6b7280; font-size: 13px; margin: 10px 0 0; min-height: 1.2em; }
+.status.error { color: #b91c1c; }
+
+.hidden { display: none; }
+
+.result { margin-top: 14px; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+.result h2 { font-size: 12px; margin: 12px 0 4px; color: #374151; text-transform: uppercase; letter-spacing: 0.04em; }
+.result p { margin: 0; font-size: 13px; }
+.result ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.result li { margin-bottom: 3px; }
+
+.verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+.badge.safe { background: #dcfce7; color: #15803d; }
+.badge.suspicious { background: #fef3c7; color: #b45309; }
+.badge.highly { background: #fee2e2; color: #b91c1c; }
+.score-text { color: #6b7280; font-size: 12px; }
+
+.meter { height: 8px; background: #e5e7eb; border-radius: 999px; margin-top: 12px; overflow: hidden; }
+.meter-fill { height: 100%; width: 0; background: #15803d; transition: width 0.3s ease; }
+.meter-fill.suspicious { background: #d97706; }
+.meter-fill.highly { background: #dc2626; }
+.meter-label { color: #6b7280; font-size: 12px; margin-top: 4px; }
+
+.chip {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; margin-right: 4px;
+  background: #e5e7eb; color: #374151;
+}
+.chip.pass { background: #dcfce7; color: #15803d; }
+.chip.fail { background: #fee2e2; color: #b91c1c; }
+.chip.none { background: #f3f4f6; color: #6b7280; }

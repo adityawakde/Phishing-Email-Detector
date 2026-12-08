@@ -1,20 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>Phishing Detector</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="header">
+    <h1>Phishing Detector</h1>
+    <p class="subtitle">AI-powered email analysis</p>
+  </header>
 
-  <h2>Phishing AI Detector</h2>
-
+  <label for="emailText">Paste the email text below</label>
   <textarea id="emailText" placeholder="Paste email text..."></textarea>
 
-  <button id="analyzeBtn">Analyze</button>
+  <div class="actions">
+    <button id="analyzeBtn" class="btn primary" type="button">Analyze</button>
+    <button id="phishingBtn" class="btn" type="button">Phishing example</button>
+    <button id="safeBtn" class="btn" type="button">Safe example</button>
+  </div>
 
-  <div id="result"></div>
+  <p id="status" class="status" aria-live="polite"></p>
+
+  <section id="result" class="result hidden" aria-live="polite">
+    <div class="verdict-row">
+      <span id="verdictBadge" class="badge">—</span>
+      <span id="scoreText" class="score-text"></span>
+    </div>
+    <div class="meter"><div id="scoreBar" class="meter-fill"></div></div>
+    <p class="meter-label">Hybrid score: <span id="scoreValue">—</span></p>
+
+    <h2>Machine learning</h2>
+    <p id="mlText">—</p>
+
+    <h2>Rule-based check</h2>
+    <p id="rulesText">—</p>
+
+    <h2>Header checks</h2>
+    <p id="headersText" class="chips">—</p>
+
+    <h2>Why this verdict</h2>
+    <ul id="reasonsList"></ul>
+  </section>
 
   <script src="popup.js"></script>
-
 </body>
 </html>

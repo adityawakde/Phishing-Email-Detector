@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.9718,
+  "precision": 0.9502,
+  "recall": 0.9795,
+  "f1": 0.9646,
+  "confusion_matrix": [
+    [
+      2190,
+      75
+    ],
+    [
+      30,
+      1432
+    ]
+  ],
+  "confusion_matrix_labels": [
+    [
+      "True Safe, predicted Safe",
+      "True Safe, predicted Phishing"
+    ],
+    [
+      "True Phishing, predicted Safe",
+      "True Phishing, predicted Phishing"
+    ]
+  ],
+  "test_size": 3727,
+  "dataset_rows": 18634,
+  "split": "stratified 80/20, random_state=42",
+  "model": "TF-IDF (max_features=5000) + LogisticRegression (max_iter=300)"
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Email Detector</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Phishing Email Detector</h1>
+      <p class="subtitle">AI-powered email analysis — rules + machine learning + header checks</p>
+    </header>
+
+    <section class="card">
+      <label for="emailText">Paste the email text below</label>
+      <textarea id="emailText" rows="9" placeholder="Paste the full email text here, including headers if you have them..."></textarea>
+
+      <div class="actions">
+        <button id="analyzeBtn" class="btn primary" type="button">Analyze email</button>
+        <button id="phishingBtn" class="btn" type="button">Try a phishing example</button>
+        <button id="safeBtn" class="btn" type="button">Try a safe example</button>
+        <button id="clearBtn" class="btn" type="button">Clear</button>
+      </div>
+
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="card result hidden" aria-live="polite">
+      <div class="verdict-row">
+        <span id="verdictBadge" class="badge">—</span>
+        <span id="scoreText" class="score-text"></span>
+      </div>
+
+      <div class="meter" aria-hidden="true"><div id="scoreBar" class="meter-fill"></div></div>
+      <p class="meter-label">Hybrid score: <span id="scoreValue">—</span></p>
+
+      <div class="sections">
+        <div class="section">
+          <h2>Machine learning</h2>
+          <p id="mlText">—</p>
+        </div>
+        <div class="section">
+          <h2>Rule-based check</h2>
+          <p id="rulesText">—</p>
+        </div>
+        <div class="section">
+          <h2>Header checks</h2>
+          <p id="headersText" class="chips">—</p>
+        </div>
+        <div class="section">
+          <h2>Why this verdict</h2>
+          <ul id="reasonsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Model: TF-IDF + Logistic Regression, trained on 18,650 real emails. For educational and cybersecurity research use only.</p>
+    </footer>
+  </main>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

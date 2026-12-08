@@ -118,13 +118,18 @@ This approach improves detection reliability compared to using either technique 
 # Project Structure
 
 ```
-PhishingEmailDetector/
+Phishing-Email-Detector/
 │
 ├── api.py
 ├── Procfile
 ├── README.md
 ├── requirements.txt
 ├── setup.py
+│
+├── web/                      # Web UI served at GET /ui
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 │
 ├── phishing_detector/
 │   ├── detector.py
@@ -134,6 +139,8 @@ PhishingEmailDetector/
 ├── ml_model/
 │   ├── train.py
 │   ├── train_real.py
+│   ├── evaluate.py
+│   ├── metrics.json
 │   ├── predict.py
 │   ├── hybrid.py
 │   ├── header_analyzer.py
@@ -142,10 +149,20 @@ PhishingEmailDetector/
 │   └── vectorizer.pkl
 │
 ├── chrome_extension/
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── popup.js
+│   ├── style.css
+│   ├── background.js
+│   └── content.js
 │
 ├── dataset/
+│   └── Phishing_Email.csv
 │
 └── tests/
+    ├── test_detector.py
+    ├── test_hybrid.py
+    └── test_header_analyzer.py
 ```
 
 ---
@@ -155,13 +172,13 @@ PhishingEmailDetector/
 Clone the repository
 
 ```bash
-git clone https://github.com/adityawakde/PhishingEmailDetector.git
+git clone https://github.com/adityawakde/Phishing-Email-Detector.git
 ```
 
 Navigate to the project
 
 ```bash
-cd PhishingEmailDetector
+cd Phishing-Email-Detector
 ```
 
 Create a virtual environment
@@ -208,6 +225,26 @@ http://127.0.0.1:8000/docs
 
 ---
 
+# Web UI
+
+No build step, no framework — plain HTML/CSS/JS served by the same API.
+
+```bash
+uvicorn api:app --reload
+```
+
+Then open:
+
+```
+http://127.0.0.1:8000/ui
+```
+
+Paste an email, click **Analyze email**, or use **Try a phishing example** / **Try a safe example**. The result shows a coloured verdict badge (green Safe, amber Suspicious, red Highly Suspicious), a score meter, and separate sections for the ML prediction, the rule-based check, the SPF/DKIM/DMARC header checks and the reasons behind the verdict.
+
+> Screenshot: not included in this repo yet — take one from `http://127.0.0.1:8000/ui` and add it here.
+
+---
+
 # API
 
 ## Analyze Email
@@ -231,17 +268,55 @@ POST /analyze-hybrid
 ```json
 {
     "final_verdict": "HIGHLY SUSPICIOUS",
-    "hybrid_score": 11.88,
-    "headers": {},
+    "hybrid_score": 11.83,
+    "headers": {
+        "spf_check": "none",
+        "dkim_check": "none",
+        "dmarc_check": "none",
+        "domain_spoof": false,
+        "suspicious_sender": false,
+        "reasons": ["No SPF, DKIM or DMARC results in the headers — the sender could not be authenticated."]
+    },
     "ml": {
         "label": "Phishing",
-        "confidence": 97.54
+        "confidence": 98.3,
+        "phishing_probability": 0.983
     },
     "rules": {
         "score": 7,
         "classification": "Highly Suspicious"
-    }
+    },
+    "reasons": [
+        "No SPF, DKIM or DMARC results in the headers — the sender could not be authenticated.",
+        "Suspicious phrases found: bank, click here, urgent.",
+        "ML model says Phishing (98.3% confidence)."
+    ]
 }
+```
+
+Verdict levels: `SAFE` (score < 2), `SUSPICIOUS` (2 to < 8), `HIGHLY SUSPICIOUS` (>= 8).
+
+Other endpoints: `GET /` (API info), `GET /health` (`{"status": "ok"}`), `GET /ui` (web UI).
+
+---
+
+# Evaluation
+
+Measured with `ml_model/evaluate.py` on the committed model — no retraining. Dataset: `dataset/Phishing_Email.csv`, 18,650 rows (11,322 Safe, 7,328 Phishing; 18,634 after dropna). Stratified 80/20 split, `random_state=42`, test size 3,727 rows. Model: TF-IDF (`max_features=5000`) + Logistic Regression (`max_iter=300`). Full results in `ml_model/metrics.json`.
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | 0.9718 |
+| Precision | 0.9502 |
+| Recall | 0.9795 |
+| F1 | 0.9646 |
+
+Confusion matrix `[[TN, FP], [FN, TP]]`: `[[2190, 75], [30, 1432]]`
+
+Reproduce it:
+
+```bash
+python ml_model/evaluate.py
 ```
 
 ---
@@ -251,9 +326,12 @@ POST /analyze-hybrid
 The Chrome extension currently supports:
 
 - Manual email text input
+- Right-click any selected text → **Check with Phishing Detector**
+- Reading the open email body on Gmail / Outlook (content script)
 - Communication with the FastAPI backend
-- Instant phishing analysis
-- Hybrid detection results
+- Instant phishing analysis with the full hybrid result: verdict badge, score meter, ML, rules, SPF/DKIM/DMARC header checks and reasons
+
+Load it in Chrome: `chrome://extensions` → Developer mode → Load unpacked → select the `chrome_extension/` folder. The API must be running at `http://127.0.0.1:8000`.
 
 ---
 
@@ -267,6 +345,9 @@ The Chrome extension currently supports:
 | FastAPI REST API | ✅ Completed |
 | API Documentation (Swagger) | ✅ Completed |
 | Chrome Extension | ✅ Completed |
+| Web UI (`/ui`) | ✅ Completed |
+| Real header analysis (SPF/DKIM/DMARC) | ✅ Completed |
+| Evaluation metrics | ✅ Completed |
 | Cloud Deployment | 🔄 In Progress |
 | React Dashboard | ⏳ Planned |
 | Database Integration | ⏳ Planned |
@@ -285,7 +366,20 @@ The Chrome extension currently supports:
 - FastAPI REST API
 - Chrome extension
 
-## Version 1.1
+## Version 1.1 — released in this update
+
+- Fixed `train_real.py` dataset filename bug (`phishing_email.csv` → the real `Phishing_Email.csv`, found case-insensitively, paths relative to the repo root) and added stratified split + test metrics
+- Replaced the simulated header check with real header analysis: Authentication-Results / Received-SPF, DKIM-Signature, DMARC, From vs Reply-To vs Return-Path domain mismatch and display-name spoofing; missing results now report `"none"`, never `"pass"`
+- Hybrid verdict is now 3 levels — SAFE / SUSPICIOUS / HIGHLY SUSPICIOUS — and the scoring bug is fixed: ML now contributes `(phishing_probability − 0.5) × 10`, so a Safe prediction lowers the risk instead of adding to it
+- Model/vectorizer loading is now lazy and relative to the file location, so the API and scripts work from any directory; `predict.py` now also returns `phishing_probability`
+- Chrome extension completed: real `background.js` (service worker, right-click menu, API base in storage) and `content.js` (selected text / Gmail / Outlook body), Manifest V3 v1.1.0, redesigned popup with verdict badge, score meter, ML, rules, header chips and reasons
+- New web UI at `GET /ui` (plain HTML/CSS/JS, same clean design as the popup, with phishing / safe example buttons)
+- New `ml_model/evaluate.py` + `ml_model/metrics.json`: Accuracy 0.9718, Precision 0.9502, Recall 0.9795, F1 0.9646 on the 3,727-row held-out test split
+- New tests: `tests/test_hybrid.py` and `tests/test_header_analyzer.py` (31 tests pass in total)
+- API: `GET /health`, version bumped to 1.1.0, missing-model errors return 503 instead of crashing on import
+- Fixed the README clone URL (`PhishingEmailDetector.git` → `Phishing-Email-Detector.git`)
+
+## Version 1.2 (planned)
 
 - Deploy API on Render
 - Public REST API
@@ -305,12 +399,11 @@ The Chrome extension currently supports:
 
 ## Version 2.0
 
-- SPF validation
-- DKIM validation
-- DMARC analysis
 - URL reputation analysis
 - Docker support
 - CI/CD pipeline
+
+(SPF / DKIM / DMARC header analysis was completed in v1.1.0, not v2.0.)
 
 ---
 

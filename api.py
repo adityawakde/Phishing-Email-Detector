@@ -1,12 +1,20 @@
-from fastapi import FastAPI
+"""api.py — FastAPI backend for the Phishing Email Detector (v1.1.0)."""
+
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from ml_model.hybrid import hybrid_analyze
 
+BASE_DIR = Path(__file__).resolve().parent
+WEB_DIR = BASE_DIR / "web"
+
 app = FastAPI(
     title="Phishing Email Detector API",
-    version="1.0.0"
+    version="1.1.0"
 )
 
 app.add_middleware(
@@ -25,10 +33,54 @@ class EmailRequest(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "Phishing Email Detector API is running"
+        "message": "Phishing Email Detector API is running",
+        "version": "1.1.0",
     }
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+def _web_file(name: str):
+    path = WEB_DIR / name
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"Web UI file not found: {name}")
+    media_type = {
+        ".html": "text/html",
+        ".css": "text/css",
+        ".js": "application/javascript",
+    }.get(path.suffix, "text/plain")
+    return FileResponse(path, media_type=media_type)
+
+
+@app.get("/ui")
+def web_ui():
+    """Serve the web UI (plain HTML/CSS/JS, no build step)."""
+    return _web_file("index.html")
+
+
+@app.get("/ui/")
+def web_ui_slash():
+    return _web_file("index.html")
+
+
+@app.get("/ui/style.css")
+def web_ui_css():
+    return _web_file("style.css")
+
+
+@app.get("/ui/app.js")
+def web_ui_js():
+    return _web_file("app.js")
 
 
 @app.post("/analyze-hybrid")
 def analyze(request: EmailRequest):
-    return hybrid_analyze(request.text)
+    try:
+        return hybrid_analyze(request.text)
+    except FileNotFoundError as exc:
+        # Trained model files are missing — a server problem, not a
+        # bad request. Do not crash the import / the whole API.
+        raise HTTPException(status_code=503, detail=str(exc))

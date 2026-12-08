@@ -10,7 +10,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="phishing-detector",
-    version="0.1.0",
+    version="1.1.0",
     description="Rule-based phishing email detector (Phase 1: core + CLI)",
     packages=find_packages(exclude=["tests", "tests.*"]),
     python_requires=">=3.8",

@@ -1,14 +1,14 @@
-import joblib
+"""model.py — thin wrapper around ml_model.predict.
 
-model = joblib.load("ml_model/phishing_model.pkl")
-vectorizer = joblib.load("ml_model/vectorizer.pkl")
+Kept for backward compatibility with code that imported
+``predict_email`` from here. Loading is lazy and path-relative
+(see predict.py), so importing this module never crashes when
+the model files are missing.
+"""
+
+from ml_model.predict import predict_email as _predict_email
 
 
 def predict_email(text: str):
-    vec = vectorizer.transform([text])
-    prediction = model.predict(vec)[0]
-
-    if prediction == 1:
-        return "Phishing"
-    else:
-        return "Safe"
+    """Return "Phishing" or "Safe" for *text* (string, as before)."""
+    return _predict_email(text)["label"]
