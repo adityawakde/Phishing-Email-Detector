@@ -92,3 +92,11 @@ def analyze(request: EmailRequest):
         # Trained model files are missing — a server problem, not a
         # bad request. Do not crash the import / the whole API.
         raise HTTPException(status_code=503, detail=str(exc))
+    except Exception as exc:  # noqa: BLE001 - report, don't hide, the cause
+        # A plain 500 with no body tells the user nothing. Log the
+        # traceback in the terminal and return the reason, so the
+        # web UI can show it and the user can paste it for debugging.
+        import traceback
+
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}")

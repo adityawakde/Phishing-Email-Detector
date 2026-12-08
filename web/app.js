@@ -93,7 +93,14 @@
         body: JSON.stringify({ text: text })
       });
       if (!response.ok) {
-        throw new Error("Server returned " + response.status);
+        var detail = "";
+        try {
+          var errBody = await response.json();
+          detail = errBody.detail ? " — " + errBody.detail : "";
+        } catch (e) {
+          /* ignore: fall back to the status code alone */
+        }
+        throw new Error("Server returned " + response.status + detail);
       }
       var data = await response.json();
       statusEl.textContent = "";
